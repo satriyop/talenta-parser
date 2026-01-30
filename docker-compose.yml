@@ -1,0 +1,12 @@
+services:
+  parser:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - TALENTA_OPENAI_API_KEY=${TALENTA_OPENAI_API_KEY:-}
+      - TALENTA_ANTHROPIC_API_KEY=${TALENTA_ANTHROPIC_API_KEY:-}
+      - TALENTA_DEFAULT_METHOD=traditional
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "talenta-parser"
+version = "0.1.0"
+description = "PDF resume parser with traditional text extraction, AI vision extraction, and hybrid merging"
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.15",
+    "rich>=13.9",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+]
+
+[project.optional-dependencies]
+pdf = [
+    "pymupdf>=1.25",
+    "pdfplumber>=0.11",
+    "Pillow>=11.0",
+]
+ai = [
+    "openai>=1.60",
+    "anthropic>=0.43",
+]
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "python-multipart>=0.0.18",
+]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "httpx>=0.28",
+]
+all = [
+    "talenta-parser[pdf,ai,api,dev]",
+]
+
+[project.scripts]
+talenta-parser = "talenta_parser.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/talenta_parser"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: marks tests requiring external services (API keys, etc.)",
+]
+
+[tool.ruff]
+target-version = "py312"
+src = ["src", "tests"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+ignore = [
+    "B008",  # FastAPI uses function calls in defaults (File, Query, Depends)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/talenta_parser/extractors/prompts.py" = ["E501"]  # AI prompts are long strings
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["fitz.*", "pdfplumber.*"]
+ignore_missing_imports = true
